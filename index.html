@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a1628">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<title>Security · Live Check-In Tracker</title>
+<style>
+
+:root {
+  /* Strict palette — RED, WHITE, BLUE only. NO GREEN. */
+  --navy-deep: #060f1f;
+  --navy: #0d1b34;
+  --navy-mid: #142847;
+  --red: #dc143c;
+  --red-bright: #ef4555;
+  --red-glow: rgba(239, 69, 85, 0.55);
+  --blue: #1e40af;
+  --blue-bright: #3b82f6;
+  --blue-glow: rgba(59, 130, 246, 0.55);
+  --white: #ffffff;
+  --cream: #f5f5f5;
+  --ink: #ffffff;
+  --ink-2: #cbd5e1;
+  --ink-3: #94a3b8;
+  --ink-4: #64748b;
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.20);
+  --warn: #fbbf24;
+  --warn-glow: rgba(251, 191, 36, 0.5);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--navy-deep); }
+html, body {
+  min-height: 100vh; min-height: 100dvh;
+  font-family: "Inter", sans-serif;
+  color: var(--ink);
+  background: var(--navy-deep);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+input, button {
+  -webkit-appearance: none; appearance: none;
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+/* ═══════ PAINTED BACKGROUND — diagonal red/white/blue brush strokes ═══════ */
+.bg-art {
+  position: fixed; inset: 0; z-index: -2;
+  background: var(--navy-deep);
+  overflow: hidden;
+}
+.bg-art::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(20, 40, 71, 0.7), transparent 70%),
+              linear-gradient(180deg, #050b18 0%, #0a1628 50%, #060f1f 100%);
+}
+/* Diagonal brush strokes -22deg to match the painted reference */
+.brush {
+  position: absolute;
+  filter: blur(0.4px);
+  transform-origin: center;
+  pointer-events: none;
+  border-radius: 2px;
+}
+/* RED strokes */
+.brush.r1 { top: -5%; left: -8%; width: 55%; height: 9%; background: linear-gradient(90deg, transparent 0%, var(--red-bright) 12%, var(--red) 60%, var(--red-bright) 88%, transparent 100%); transform: rotate(-22deg); opacity: 0.92; box-shadow: 0 0 30px rgba(220, 20, 60, 0.4); }
+.brush.r2 { top: 14%; right: -10%; width: 48%; height: 7%; background: linear-gradient(90deg, transparent 0%, var(--red) 20%, var(--red-bright) 70%, transparent 100%); transform: rotate(-22deg); opacity: 0.85; }
+.brush.r3 { bottom: 18%; left: 38%; width: 60%; height: 8%; background: linear-gradient(90deg, transparent 0%, var(--red-bright) 25%, var(--red) 75%, transparent 100%); transform: rotate(-22deg); opacity: 0.88; }
+.brush.r4 { top: 45%; left: -5%; width: 30%; height: 5%; background: linear-gradient(90deg, transparent 0%, var(--red) 50%, transparent 100%); transform: rotate(-22deg); opacity: 0.65; }
+.brush.r5 { bottom: 5%; right: 5%; width: 35%; height: 6%; background: linear-gradient(90deg, transparent 0%, var(--red-bright) 50%, transparent 100%); transform: rotate(-22deg); opacity: 0.75; }
+/* WHITE strokes */
+.brush.w1 { top: 22%; left: -10%; width: 58%; height: 5%; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.95) 35%, rgba(255,255,255,0.7) 65%, transparent 100%); transform: rotate(-22deg); opacity: 0.92; }
+.brush.w2 { top: 68%; right: -8%; width: 48%; height: 4.5%; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%); transform: rotate(-22deg); opacity: 0.85; }
+.brush.w3 { top: 35%; left: 30%; width: 25%; height: 3.5%; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.8) 50%, transparent 100%); transform: rotate(-22deg); opacity: 0.7; }
+/* BLUE strokes */
+.brush.b1 { top: 8%; right: 12%; width: 38%; height: 14%; background: linear-gradient(125deg, transparent 0%, var(--blue-bright) 50%, var(--blue) 80%, transparent 100%); transform: rotate(-22deg); opacity: 0.45; filter: blur(8px); }
+.brush.b2 { bottom: -3%; left: -5%; width: 50%; height: 18%; background: linear-gradient(125deg, transparent 0%, var(--blue) 50%, transparent 100%); transform: rotate(-22deg); opacity: 0.5; filter: blur(8px); }
+.brush.b3 { top: 50%; left: 40%; width: 25%; height: 8%; background: linear-gradient(125deg, transparent 0%, var(--blue-bright) 50%, transparent 100%); transform: rotate(-22deg); opacity: 0.35; filter: blur(6px); }
+
+/* Paint splatter dots — pseudo-random positions */
+.splat {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.splat.sp1 { top: 8%;  left: 18%; width: 11px; height: 11px; background: var(--red-bright); opacity: 0.85; box-shadow: 32px 14px 0 -2px var(--red), -22px 28px 0 -3px var(--red-bright), 56px -8px 0 -4px var(--red); }
+.splat.sp2 { top: 26%; left: 45%; width: 7px;  height: 7px;  background: rgba(255,255,255,0.85); box-shadow: 18px -10px 0 -1px rgba(255,255,255,0.7), -16px 22px 0 -3px rgba(255,255,255,0.6); }
+.splat.sp3 { top: 38%; right: 22%; width: 9px; height: 9px;  background: var(--red); opacity: 0.8; box-shadow: -20px 18px 0 -2px var(--red-bright), 28px -8px 0 -3px var(--red); }
+.splat.sp4 { top: 60%; left: 8%;   width: 8px; height: 8px;  background: var(--red-bright); opacity: 0.75; box-shadow: 24px 10px 0 -2px var(--red), 14px -16px 0 -3px var(--red-bright); }
+.splat.sp5 { top: 72%; right: 35%; width: 6px; height: 6px;  background: rgba(255,255,255,0.8); box-shadow: -14px 16px 0 -1px rgba(255,255,255,0.65), 22px 6px 0 -2px rgba(255,255,255,0.55); }
+.splat.sp6 { bottom: 14%; left: 25%; width: 10px; height: 10px; background: var(--red); opacity: 0.8; box-shadow: 26px -12px 0 -2px var(--red-bright), -18px 20px 0 -3px var(--red); }
+.splat.sp7 { top: 50%; right: 8%;  width: 7px; height: 7px;  background: rgba(255,255,255,0.75); box-shadow: -18px -10px 0 -2px rgba(255,255,255,0.6); }
+.splat.sp8 { bottom: 30%; right: 18%; width: 8px; height: 8px; background: var(--red-bright); opacity: 0.7; box-shadow: 20px 14px 0 -2px var(--red); }
+
+.vignette {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.55) 100%);
+}
+.flag-bar {
+  position: fixed;
+  top: env(safe-area-inset-top, 0);
+  left: 0; right: 0;
+  height: 3px;
+  z-index: 100;
+  background: linear-gradient(90deg, var(--red) 0%, var(--red-bright) 33%, #fff 33%, #fff 66%, var(--blue-bright) 66%, var(--blue) 100%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--blue-bright); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+.admin-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding:
+    max(28px, calc(env(safe-area-inset-top) + 20px))
+    max(20px, env(safe-area-inset-right))
+    max(40px, calc(env(safe-area-inset-bottom) + 24px))
+    max(20px, env(safe-area-inset-left));
+}
+.admin-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  flex-wrap: wrap; gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-title {
+  font-family: "Inter", sans-serif;
+  font-weight: 900;
+  font-size: clamp(22px, 4.5vw, 30px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--red-bright), #fff, var(--blue-bright));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.admin-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.24em;
+  text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px;
+}
+.admin-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.admin-btn {
+  background: rgba(255,255,255,0.05); border: 1px solid var(--line-strong);
+  color: var(--ink); padding: 10px 16px; border-radius: 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; cursor: pointer; transition: 0.2s;
+  font-family: "Inter", sans-serif;
+}
+.admin-btn:hover { border-color: var(--blue-bright); background: rgba(59,130,246,0.12); }
+.admin-btn.danger:hover { border-color: var(--red-bright); background: rgba(239,69,85,0.12); color: var(--red-bright); }
+
+.live-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--blue-bright); margin-right: 6px;
+  box-shadow: 0 0 10px var(--blue-glow);
+  animation: pulseDot 2s ease-in-out infinite;
+}
+@keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.live-text {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--blue-bright);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.stat {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.stat::before {
+  content: ""; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  opacity: 0.7;
+}
+/* All stats use BLUE/WHITE/RED only — no green */
+.stat.in::before      { background: linear-gradient(90deg, transparent, var(--blue-bright), transparent); }
+.stat.pending::before { background: linear-gradient(90deg, transparent, var(--warn), transparent); }
+.stat.total::before   { background: linear-gradient(90deg, transparent, #fff, transparent); }
+.stat.repeats::before { background: linear-gradient(90deg, transparent, var(--red-bright), transparent); }
+
+.stat-label {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px;
+}
+.stat-value {
+  font-family: "Inter", sans-serif;
+  font-size: 38px; font-weight: 900; line-height: 1;
+  letter-spacing: -0.01em;
+}
+.stat-sub { margin-top: 6px; font-size: 11px; color: var(--ink-4); font-weight: 500; }
+.stat.in .stat-value      { color: var(--blue-bright); }
+.stat.pending .stat-value { color: var(--warn); }
+.stat.total .stat-value   { color: #fff; }
+.stat.repeats .stat-value { color: var(--red-bright); }
+
+.progress-wrap {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+}
+.progress-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 12px;
+}
+.progress-label {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.progress-pct {
+  font-size: 22px; font-weight: 900;
+  background: linear-gradient(90deg, var(--blue-bright), #fff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.progress-bar {
+  height: 10px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--blue-bright), #fff);
+  border-radius: 6px;
+  transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  box-shadow: 0 0 14px var(--blue-glow);
+}
+
+.tabs {
+  display: flex; gap: 4px;
+  margin-bottom: 14px;
+  background: rgba(255,255,255,0.04);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tab {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.2s;
+  white-space: nowrap;
+  font-family: "Inter", sans-serif;
+}
+.tab.active {
+  background: rgba(59,130,246,0.20);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(59,130,246,0.5);
+}
+.tab .count {
+  display: inline-block;
+  background: rgba(255,255,255,0.1);
+  padding: 2px 7px;
+  border-radius: 10px;
+  margin-left: 6px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.tab.active .count { background: var(--blue-bright); color: #fff; }
+
+.admin-search {
+  position: relative;
+  margin-bottom: 14px;
+}
+.admin-search input {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 14px 14px 44px;
+  color: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  min-height: 48px;
+}
+.admin-search input:focus {
+  outline: none; border-color: var(--blue-bright);
+  background: rgba(59,130,246,0.08);
+}
+.admin-search svg {
+  position: absolute; left: 16px; top: 50%;
+  transform: translateY(-50%);
+  width: 16px; height: 16px;
+  opacity: 0.55;
+}
+
+.table-wrap {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.table-scroll {
+  max-height: 60vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead {
+  position: sticky; top: 0;
+  background: rgba(6, 15, 31, 0.98);
+  backdrop-filter: blur(10px);
+  z-index: 1;
+}
+th {
+  text-align: left;
+  padding: 14px 16px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 400;
+  vertical-align: middle;
+}
+td.name-cell { font-weight: 700; font-size: 14px; }
+td.id-cell { color: var(--ink-2); font-family: "Inter", monospace; font-size: 13px; letter-spacing: 0.05em; }
+td.time-cell { color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+tr:hover td, tr:active td { background: rgba(59,130,246,0.06); }
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.badge.in { background: rgba(59, 130, 246, 0.20); color: var(--blue-bright); border: 1px solid rgba(59,130,246,0.4); }
+.badge.out { background: rgba(148, 163, 184, 0.12); color: var(--ink-3); border: 1px solid rgba(148, 163, 184, 0.25); }
+.badge.repeat { background: rgba(239, 69, 85, 0.18); color: var(--red-bright); border: 1px solid rgba(239,69,85,0.4); }
+.badge.first { background: rgba(255,255,255,0.10); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+
+.empty-state {
+  padding: 60px 24px;
+  text-align: center;
+  color: var(--ink-3);
+}
+.empty-state .em-title {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: var(--ink-2);
+}
+.empty-state .em-sub {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.storage-banner {
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.storage-banner.cloud {
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+.storage-banner.local {
+  background: rgba(251, 191, 36, 0.06);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+.storage-banner svg { flex-shrink: 0; margin-top: 2px; opacity: 0.7; }
+.storage-banner strong { color: var(--ink); font-weight: 800; letter-spacing: 0.04em; }
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { padding: 18px 16px; }
+  .stat-value { font-size: 30px; }
+  th, td { padding: 11px 12px; font-size: 12px; }
+  .admin-actions { width: 100%; }
+  .admin-btn { flex: 1; min-width: 0; padding: 9px 8px; font-size: 10px; letter-spacing: 0.1em; }
+}
+
+</style>
+</head>
+<body>
+<div class="bg-art">
+  <div class="brush b1"></div>
+  <div class="brush b2"></div>
+  <div class="brush b3"></div>
+  <div class="brush r1"></div>
+  <div class="brush r2"></div>
+  <div class="brush r3"></div>
+  <div class="brush r4"></div>
+  <div class="brush r5"></div>
+  <div class="brush w1"></div>
+  <div class="brush w2"></div>
+  <div class="brush w3"></div>
+  <div class="splat sp1"></div>
+  <div class="splat sp2"></div>
+  <div class="splat sp3"></div>
+  <div class="splat sp4"></div>
+  <div class="splat sp5"></div>
+  <div class="splat sp6"></div>
+  <div class="splat sp7"></div>
+  <div class="splat sp8"></div>
+</div>
+<div class="vignette"></div>
+<div class="flag-bar"></div>
+
+<main class="admin-shell">
+  <div class="admin-header">
+    <div>
+      <div class="admin-eyebrow">— Security Dashboard</div>
+      <h1 class="admin-title">Live Check-In Sheet</h1>
+      <div style="margin-top:8px"><span class="live-dot"></span><span class="live-text">Live · Auto-refresh</span></div>
+    </div>
+    <div class="admin-actions">
+      <button class="admin-btn" id="refreshBtn">↻ Refresh</button>
+      <button class="admin-btn" id="exportBtn">Export CSV</button>
+      <button class="admin-btn danger" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <div class="storage-banner" id="storageBanner">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <div id="storageBannerText">—</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat in">
+      <div class="stat-label">Checked In</div>
+      <div class="stat-value" id="statIn">0</div>
+      <div class="stat-sub">Unique nurses present</div>
+    </div>
+    <div class="stat pending">
+      <div class="stat-label">Not Yet</div>
+      <div class="stat-value" id="statOut">0</div>
+      <div class="stat-sub">Yet to arrive</div>
+    </div>
+    <div class="stat total">
+      <div class="stat-label">Total Roster</div>
+      <div class="stat-value" id="statTotal">0</div>
+      <div class="stat-sub">On the list</div>
+    </div>
+    <div class="stat repeats">
+      <div class="stat-label">Repeat Attempts</div>
+      <div class="stat-value" id="statRepeats">0</div>
+      <div class="stat-sub">Already-signed-in scans</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-head">
+      <span class="progress-label">Check-In Progress</span>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="all">All Activity <span class="count" id="countAll">0</span></button>
+    <button class="tab" data-tab="in">Checked In <span class="count" id="countIn">0</span></button>
+    <button class="tab" data-tab="out">Not Checked In <span class="count" id="countOut">0</span></button>
+    <button class="tab" data-tab="repeat">Repeats <span class="count" id="countRepeats">0</span></button>
+  </div>
+
+  <div class="admin-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" id="adminSearch" placeholder="Search by name or ID..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table>
+        <thead><tr id="adminTableHead"></tr></thead>
+        <tbody id="adminTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+const ROSTER = [
+  { id: "300130", name: "Hirabati Biswas" },
+  { id: "301508", name: "Usha Binita Bara" },
+  { id: "305321", name: "Vishakha Wasnik" },
+  { id: "305324", name: "Nibedita Chhatria" },
+  { id: "305326", name: "Sarita Roy" },
+  { id: "305327", name: "Archana Joshi" },
+  { id: "305328", name: "Sindhu Gendre Bondre" },
+  { id: "305329", name: "Dharmika Roy" },
+  { id: "305332", name: "Manjula Senapati" },
+  { id: "305333", name: "Lalita Rewatkar" },
+  { id: "305341", name: "Shobha Lal" },
+  { id: "305392", name: "Vasundhara Titus" },
+  { id: "305447", name: "Vijaya Chafekar" },
+  { id: "305448", name: "Nalu Tandi" },
+  { id: "305451", name: "Vandana John" },
+  { id: "305452", name: "Joen Chouhan" },
+  { id: "305473", name: "Savita John" },
+  { id: "305474", name: "Sanjukta Nayak" },
+  { id: "305475", name: "Ethel Dungdung" },
+  { id: "305524", name: "Philomina Chandy" },
+  { id: "305534", name: "Mariamma Masih" },
+  { id: "309281", name: "Aneesh P V" },
+  { id: "309806", name: "Jyoti Rangari" },
+  { id: "311690", name: "Leena Yadav" },
+  { id: "311691", name: "Rakeshwari Yadav" },
+  { id: "311750", name: "Prabha Chaturvedi" },
+  { id: "311869", name: "Sati Sahu" },
+  { id: "312519", name: "Gajbhiye Astshila" },
+  { id: "312592", name: "Pushpabai Shamkuwar" },
+  { id: "314381", name: "Sarojini Kanpan" },
+  { id: "314636", name: "Kavita ." },
+  { id: "317585", name: "Manju Surjal" },
+  { id: "317587", name: "Badrika Chauhan" },
+  { id: "317588", name: "Rose Mary Lakra" },
+  { id: "318158", name: "Sunita Minj" },
+  { id: "319500", name: "Godawary ." },
+  { id: "320831", name: "Sangita Routroy" },
+  { id: "321170", name: "Anisha Manesh" },
+  { id: "324362", name: "Savitri ." },
+  { id: "327128", name: "Priyanka Rai" },
+  { id: "327129", name: "Amit Kumar Rajak" },
+  { id: "327160", name: "Manjula Barik" },
+  { id: "329086", name: "Dhaneshawari ." },
+  { id: "331965", name: "Nidhi Rai" },
+  { id: "332264", name: "Neera Sahu" },
+  { id: "333902", name: "Lata Manikpuri" },
+  { id: "334027", name: "Pramila Sahu" },
+  { id: "335234", name: "Shalini Masih" },
+  { id: "337409", name: "Shrishti Gardia" },
+  { id: "339793", name: "Laxmi Dhankar" },
+  { id: "339805", name: "Sandeep Kumar Dewangan" },
+  { id: "340392", name: "Giteshwari Sahu" },
+  { id: "340395", name: "Hemlata Giri" },
+  { id: "340414", name: "Koushilya Gargwanshi" },
+  { id: "340422", name: "Amrita Yadav" },
+  { id: "340470", name: "Rinku Sardar" },
+  { id: "341212", name: "Manisha Sagar" },
+  { id: "341300", name: "Yashoda Bai" },
+  { id: "343641", name: "Manjusha Lakra" },
+  { id: "343877", name: "Lukeshwari ." },
+  { id: "343997", name: "Shradha Priyanka Tirkey" },
+  { id: "345133", name: "Ranjita Kumbhara" },
+  { id: "345696", name: "Durgesh Kumar Sahu" },
+  { id: "345800", name: "Savita Bai" },
+  { id: "346347", name: "Tarini Sahu" },
+  { id: "346453", name: "Arpan Amit Das" },
+  { id: "346872", name: "Santoshi ." },
+  { id: "347470", name: "Dinesh Kumar Sinha" },
+  { id: "347600", name: "Nidhi Verma" },
+  { id: "347663", name: "Soniya Gardia" },
+  { id: "348160", name: "Vaishali ." },
+  { id: "348272", name: "Shashikant Yadav" },
+  { id: "348277", name: "Dameshwari ." },
+  { id: "348465", name: "Kiran Das" },
+  { id: "349061", name: "Kumari Pushpa Sahu" },
+  { id: "349380", name: "Thakur Das" },
+  { id: "349529", name: "Smita Sahu" },
+  { id: "349668", name: "Divya Sahu" },
+  { id: "349934", name: "Manisha Keshri" },
+  { id: "350039", name: "Manju Sinha" },
+  { id: "350229", name: "Santoshi ." },
+  { id: "350230", name: "Arunrita Lakra" },
+  { id: "350800", name: "Susmita Bhuiya" },
+  { id: "350811", name: "Sangeeta Verma" },
+  { id: "351074", name: "Soni ." },
+  { id: "351081", name: "Upasana Yadav" },
+  { id: "351236", name: "Rupesh Pradhan" },
+  { id: "351238", name: "Bhavana Singh" },
+  { id: "351578", name: "Roshni Sarthi" },
+  { id: "351846", name: "Sarvesh Kumar Singh" },
+  { id: "352329", name: "Veena ." },
+  { id: "352332", name: "Nirjharni Barik" },
+  { id: "352399", name: "Ankita Kerketta" },
+  { id: "352851", name: "Rishma Kumar" },
+  { id: "353129", name: "Fuleshwari Banjara" },
+  { id: "353189", name: "Pinki Yadav" },
+  { id: "353190", name: "Dhaneshwari Sahu" },
+  { id: "353192", name: "Henarani Digal" },
+  { id: "353195", name: "Mahendra Kumar Patel" },
+  { id: "353415", name: "Subhash Kumar" },
+  { id: "353416", name: "Neetu Gendre" },
+  { id: "353464", name: "Abhishek Netam" },
+  { id: "353651", name: "Jhamin Sahu" },
+  { id: "353716", name: "Poonam Yadav" },
+  { id: "353779", name: "Hemlata Sahu" },
+  { id: "354393", name: "Nandini Sahu" },
+  { id: "354970", name: "Sulata Sarkar" },
+  { id: "354971", name: "Khileshwari Diwan" },
+  { id: "354975", name: "Prerna Sonwani" },
+  { id: "354976", name: "Priti Sonwani" },
+  { id: "355145", name: "Keshw Ram Chelak" },
+  { id: "355262", name: "Gunita Sidar" },
+  { id: "355273", name: "Bharti Patel" },
+  { id: "355274", name: "Sanjay Kumar" },
+  { id: "355614", name: "Sonam Verma" },
+  { id: "356383", name: "Kamleshwari Sahu" },
+  { id: "357867", name: "Rexona Divakar Kalet" },
+  { id: "358119", name: "Manorama Dahriya" },
+  { id: "358121", name: "Suman Sinha" },
+  { id: "358487", name: "Om Kumari Sahu" },
+  { id: "358676", name: "Mamta Gupta" },
+  { id: "358795", name: "Avinash Kumar" },
+  { id: "358804", name: "Kavita Kurre" },
+  { id: "358806", name: "Mithila Verma" },
+  { id: "358807", name: "Khushnuma Bee" },
+  { id: "358811", name: "Jitendra Kumar Sahu" },
+  { id: "358812", name: "Moteelal Sahu" },
+  { id: "358905", name: "Renuka Kosriya" },
+  { id: "358931", name: "Kiran ." },
+  { id: "359118", name: "Shweta ." },
+  { id: "359397", name: "Omin Yadav" },
+  { id: "359427", name: "Abha Vaishnav" },
+  { id: "359484", name: "Anita Sahu" },
+  { id: "359750", name: "Shinto Antony" },
+  { id: "359918", name: "Rajeshwari ." },
+  { id: "360388", name: "Gyneshwari Chandrakar" },
+  { id: "360644", name: "Suruchi Sahu" },
+  { id: "361125", name: "Ritu Sahu" },
+  { id: "361245", name: "Bharti Sahu" },
+  { id: "361790", name: "Geetika Sahu" },
+  { id: "361792", name: "Ruma ." },
+  { id: "361854", name: "Khileshwari ." },
+  { id: "361884", name: "Tikeshwari Sahu" },
+  { id: "361917", name: "Nitu Sen" },
+  { id: "361919", name: "Santoshi Yadav" },
+  { id: "362024", name: "Neelima Sahu" },
+  { id: "362025", name: "Kiran Sahu" },
+  { id: "362130", name: "Manisha Gilhare" },
+  { id: "362200", name: "Vijendra Kumar Sahu" },
+  { id: "362495", name: "Radha Uranv" },
+  { id: "362716", name: "Jharna Yadav" },
+  { id: "362717", name: "Ritu ." },
+  { id: "362750", name: "Annu David" },
+  { id: "363303", name: "Niharika Singh" },
+  { id: "363382", name: "Punita Xalxo" },
+  { id: "363775", name: "Anjali Chakradhari" },
+  { id: "364069", name: "Usha Sahu" },
+  { id: "364274", name: "Yamuna Naurange" },
+  { id: "364374", name: "Asmita Nonia" },
+  { id: "364572", name: "Jyoti ." },
+  { id: "364662", name: "Yashoda ." },
+  { id: "364740", name: "Akansha Das" },
+  { id: "364798", name: "Saraswati ." },
+  { id: "365251", name: "Keshari Sahu" },
+  { id: "365310", name: "Balmakund Tandi" },
+  { id: "365316", name: "Jissa Susan Abraham" },
+  { id: "365492", name: "Priyanka Sahu" },
+  { id: "365988", name: "Divya ." },
+  { id: "365989", name: "Monika Yadav" },
+  { id: "366270", name: "Sapna Nishad" },
+  { id: "366335", name: "Kumari Tikeshwari" },
+  { id: "366411", name: "Meena Kumhar" },
+  { id: "366413", name: "Sonika Yadav" },
+  { id: "366464", name: "Sumitra Kushwaha" },
+  { id: "366649", name: "Kunj Mati Sahu" },
+  { id: "367077", name: "Shama Bano" },
+  { id: "367894", name: "Shalini Jaiswal" },
+  { id: "367895", name: "Sharda Sahu" },
+  { id: "367943", name: "Sonali ." },
+  { id: "367944", name: "Yamini Jaisawal" },
+  { id: "368194", name: "Nandani Diwan" },
+  { id: "368195", name: "Madhubala Masih" },
+  { id: "368197", name: "Deepali ." },
+  { id: "369857", name: "Janki Sahu" },
+  { id: "369859", name: "Pooja ." },
+  { id: "369909", name: "Anjali Chandrakar" },
+  { id: "370164", name: "Chanchal Nirmalkar" },
+  { id: "370166", name: "Hemlata Sahu" },
+  { id: "370306", name: "Kalpana Pal ." },
+  { id: "370797", name: "Minakshi ." },
+  { id: "370980", name: "Gyaneshwari Bais" },
+  { id: "371061", name: "Chandrakiran ." },
+  { id: "371091", name: "Anjali Narang" },
+  { id: "371353", name: "Mithleshwari ." },
+  { id: "371885", name: "Lokesh Sao" },
+  { id: "371941", name: "Shanu Priya" },
+  { id: "371957", name: "Kreeti Gayakwad" },
+  { id: "372105", name: "Sayan Biswas" },
+  { id: "372321", name: "Tuleshwari ." },
+  { id: "372435", name: "Yamini Dewangan" },
+  { id: "372437", name: "Vijay Patel" },
+  { id: "372441", name: "Abhilasha Das" },
+  { id: "372443", name: "Dhansingh Bandhle" },
+  { id: "372532", name: "Priya Chauhan" },
+  { id: "372859", name: "Deepali Yadav" },
+  { id: "372860", name: "Pooja Mishra" },
+  { id: "373004", name: "Srishti Baghel" },
+  { id: "373005", name: "Mamata Mahanand" },
+  { id: "373341", name: "Parwej Hussain" },
+  { id: "373342", name: "Santu Paira" },
+  { id: "373343", name: "Biswajit Raj" },
+  { id: "373410", name: "Parmila ." },
+  { id: "373412", name: "Khomin Deshlahare" },
+  { id: "373413", name: "Arjumand Banu" },
+  { id: "373414", name: "Neha Lal" },
+  { id: "373415", name: "Kumari Sahu" },
+  { id: "373418", name: "Rahul Banjara" },
+  { id: "373508", name: "Rashmi Gaikwad" },
+  { id: "373861", name: "Partha Das" },
+  { id: "373865", name: "Ayushi ." },
+  { id: "373866", name: "Subhankar Dey" },
+  { id: "373876", name: "Hemlata Bharti" },
+  { id: "373910", name: "Bhemlata Sahu" },
+  { id: "373915", name: "Purnima Sahu" },
+  { id: "373990", name: "Manju Sahu" },
+  { id: "374308", name: "Bijantin Markam" },
+  { id: "374310", name: "Sati Dewangan" },
+  { id: "374312", name: "Chandana Mahata" },
+  { id: "374356", name: "Rekha Singh" },
+  { id: "374474", name: "Namita Yadav" },
+  { id: "374475", name: "Manisha Deshmukh" },
+  { id: "374690", name: "Gayatri Rajwade" },
+  { id: "374768", name: "Vikash Kumar" },
+  { id: "374777", name: "Jannatul Firdaush" },
+  { id: "374784", name: "Saraswati Sori" },
+  { id: "374786", name: "Mahit Kujur" },
+  { id: "375103", name: "Pushplata Thakur" },
+  { id: "375133", name: "Jay Kumari Sahu" },
+  { id: "375248", name: "Anand Kindo" },
+  { id: "375252", name: "Hemwati Rajwade" },
+  { id: "375277", name: "Punya Nidhi Beck" },
+  { id: "375278", name: "Vijay Kumari Sahu" },
+  { id: "375667", name: "Rajesh Das" },
+  { id: "375678", name: "Pankaj Sen" },
+  { id: "376029", name: "Jiteshwari ." },
+  { id: "376046", name: "Alen Antony" },
+  { id: "376071", name: "Varsha Verma" },
+  { id: "376077", name: "Chandan Jana" },
+  { id: "376152", name: "Khileshwari Sahu" },
+  { id: "376166", name: "Arti Naurange" },
+  { id: "376326", name: "Girja ." },
+  { id: "376344", name: "Geetanjali Sonwani" },
+  { id: "376443", name: "Kiran Meshram" },
+  { id: "376445", name: "Panchbati Sahu" },
+  { id: "376576", name: "Aarti Kashyap" },
+  { id: "376706", name: "Kusumlata Nagpure" },
+  { id: "377015", name: "Mamta ." },
+  { id: "377172", name: "Jharna Bai Painkra" },
+  { id: "377283", name: "Deepak Kumar Sahu" },
+  { id: "377413", name: "Swarnlata Kujur" },
+  { id: "377439", name: "Vandana Kashyap" },
+  { id: "377621", name: "Rose Mary Masih" },
+  { id: "377623", name: "Monika Kodopi" },
+  { id: "377755", name: "Tarni ." },
+  { id: "377811", name: "Om Prakash Sahu" },
+  { id: "377930", name: "Namrata ." },
+  { id: "377943", name: "Laxmi Sahu" },
+  { id: "377945", name: "Kamlesh Katre" },
+  { id: "377967", name: "Bharti Nayak" },
+  { id: "378023", name: "Kriti Sahu" },
+  { id: "378153", name: "Jamuna ." },
+  { id: "378154", name: "Manish Patel" },
+  { id: "378155", name: "Payal Hazra" },
+  { id: "378215", name: "Anjali ." },
+  { id: "378273", name: "Homeshwari ." },
+  { id: "378309", name: "Yamini Sahu" },
+  { id: "378384", name: "Manoj Kumar Sahu" },
+  { id: "378386", name: "Supriya Lal" },
+  { id: "378400", name: "Aayush Saha" },
+  { id: "378402", name: "Sapna Yogesh Das" },
+  { id: "378455", name: "Chanchal ." },
+  { id: "378604", name: "Devendra Kumar Kashyap" },
+  { id: "378623", name: "Malti usendi Usendi" },
+  { id: "378628", name: "Bhuneshwari Uike" },
+  { id: "378798", name: "Nemeshwari Sahu" },
+  { id: "378799", name: "Manisha ." },
+  { id: "378800", name: "Padimani ." },
+  { id: "378858", name: "Kamlesh Sahu" },
+  { id: "378861", name: "Madhuri Sahu" },
+  { id: "378862", name: "kumudani Yadu" },
+  { id: "378863", name: "Rajni Sahu" },
+  { id: "378864", name: "Shraddha Chandrawanshi" },
+  { id: "378938", name: "Mukesh Kumar Shriwas" },
+  { id: "379018", name: "Jyoti ." },
+  { id: "379158", name: "Kajal Nag" },
+  { id: "379159", name: "Kajal Thakur" },
+  { id: "379161", name: "Roshni Yadav" },
+  { id: "379249", name: "Vijendra Kumar" },
+  { id: "379254", name: "Narayani Sahu" },
+  { id: "379363", name: "Kumari Kaushilya Sahu" },
+  { id: "379364", name: "Sunita Ratre" },
+  { id: "379480", name: "Roshni Sahu" },
+  { id: "379481", name: "Vinita Tirkey" },
+  { id: "379499", name: "Jyoti ." },
+  { id: "379571", name: "Savitri Sahu" },
+  { id: "379650", name: "Amritanshu James Sukul" },
+  { id: "379666", name: "Abhishek Ahirwar" },
+  { id: "379722", name: "Dharini Sahu" },
+  { id: "379725", name: "Divya .barsel" },
+  { id: "379831", name: "Parvati Patel" },
+  { id: "379835", name: "Priyanka Kunjam" },
+  { id: "379986", name: "Dipika Behra" },
+  { id: "379987", name: "Amit Kumar" },
+  { id: "380115", name: "Najma Khatun" },
+  { id: "380116", name: "Rajani Jangde" },
+  { id: "380253", name: "Suresh Das Manikpuri" },
+  { id: "380254", name: "Ambika Chakrawarti" },
+  { id: "380315", name: "Sharda Karsh" },
+  { id: "380330", name: "Barsha Halder" },
+  { id: "380408", name: "Alkarani Verma" },
+  { id: "380410", name: "De Pushpa ." },
+  { id: "380476", name: "Mithleshwari ." },
+  { id: "380479", name: "Neelkanth Nirmalkar" },
+  { id: "380481", name: "Preeti Bareth" },
+  { id: "380553", name: "Namrata ." },
+  { id: "380557", name: "Neha Verma" },
+  { id: "380567", name: "Laxman Putel" },
+  { id: "380642", name: "Anjali Kharkhate" },
+  { id: "380643", name: "Kavita Dhrama" },
+  { id: "380644", name: "Amit Kumar Kahar" },
+  { id: "380751", name: "Teekam Banjara" },
+  { id: "380809", name: "Anjli Toppo" },
+  { id: "380865", name: "Ujala Minj" },
+  { id: "380867", name: "Yaman Kumar" },
+  { id: "380868", name: "Hemlata Chakradhari" },
+  { id: "380870", name: "Shailendra Dewangan" },
+  { id: "380886", name: "Dinesh Kumar Kahar" },
+  { id: "380887", name: "Asha kumari Tandan" },
+  { id: "380966", name: "Kheerbati kashyap" },
+  { id: "381116", name: "Manisha Sao" },
+  { id: "381118", name: "Sanjay Kumar Sahu" },
+  { id: "381132", name: "Seema Maurya" },
+  { id: "381204", name: "Daleshwar Sahu" },
+  { id: "381229", name: "Maheshwaree ." },
+  { id: "381258", name: "Manisha Soni" },
+  { id: "381259", name: "Indu Kunjam" },
+  { id: "381260", name: "Premlata ." },
+  { id: "381261", name: "Ajay Kumar Verma" },
+  { id: "381262", name: "Sudip Pratihar" },
+  { id: "381267", name: "Reshmi Sonkar" },
+  { id: "381274", name: "Sonamati Kujur" },
+  { id: "381345", name: "Shashilata Khalkho" },
+  { id: "381365", name: "Baleshwar ram ." },
+  { id: "381367", name: "Poonam Kumari" },
+  { id: "381368", name: "Hiteshwari Netam" },
+  { id: "381385", name: "Chandrakanta ." },
+  { id: "381409", name: "Gaytri Verma" },
+  { id: "381449", name: "Mamta Choudhary" },
+  { id: "381450", name: "Ashok Kumar Ahirwar" },
+  { id: "381451", name: "Khilesh Kumar" },
+  { id: "381452", name: "Madhu Patel" },
+  { id: "381703", name: "Jharna Devi" },
+  { id: "381747", name: "Akash Chakraborty" },
+  { id: "381748", name: "Anamika Sasmal" },
+  { id: "381749", name: "Kanchan Kumari Sahu" },
+  { id: "381751", name: "Rameshwari Yadu" },
+  { id: "381754", name: "Jashina Toppo" },
+  { id: "381755", name: "Lalita Netam" },
+  { id: "381756", name: "Jyoti Satnami" },
+  { id: "381757", name: "Dhananjay Tribhuvan" },
+  { id: "381776", name: "Saumya Tiwari" },
+  { id: "381795", name: "Dhaneshwari patil" },
+  { id: "381796", name: "Neha ." },
+  { id: "381797", name: "Divya Sahu" },
+  { id: "381799", name: "Khileshwari Dadsena" },
+  { id: "381808", name: "Neha Jumdi" },
+  { id: "381830", name: "Prativa Das" },
+  { id: "381946", name: "Vepika Sen" },
+  { id: "381947", name: "Vishakha Mahanand" },
+  { id: "382042", name: "Chandani ." },
+  { id: "382149", name: "Ashika Chunarkar" },
+  { id: "382161", name: "Monika Sahu" },
+  { id: "382162", name: "Nikita Bunkar" },
+  { id: "382163", name: "Priyanka ." },
+  { id: "382164", name: "Nandini Baghel" },
+  { id: "382180", name: "Tileshwari Banjare" },
+  { id: "382191", name: "Sevanti Bai" },
+  { id: "382192", name: "Kavita Jaiswal" },
+  { id: "382198", name: "Pinkey ." },
+  { id: "382199", name: "Sharon Elizabeth Jaison" },
+  { id: "382200", name: "Morina Vikram" },
+  { id: "382202", name: "Aanchal Verma" },
+  { id: "382203", name: "Ragini Singh" },
+  { id: "382600", name: "Vinita Kashyap" },
+  { id: "382614", name: "Ambika Kashyap" },
+  { id: "382615", name: "Archana Ekka" },
+  { id: "382656", name: "Pooja Bhuarya" },
+  { id: "382657", name: "Riya . Ekka" },
+  { id: "382730", name: "Alpha Bara" },
+  { id: "382731", name: "Neha Tirkey" },
+  { id: "382732", name: "Sanjana Sahu" },
+  { id: "382733", name: "Bamleshwari naik" },
+  { id: "382734", name: "Roshni Kujur" },
+  { id: "382872", name: "Lokeshwari Komre" },
+  { id: "382948", name: "Toman Lal Thakur" },
+  { id: "382986", name: "Sunita Sahu" },
+  { id: "383002", name: "Keerti Tigga" },
+];
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   ★ CLOUD SYNC SETUP (REQUIRED FOR CROSS-DEVICE TRACKING) ★
+
+   You have two scenarios:
+
+   ┌─ SCENARIO A — One device at the entry desk ──────────────────────
+   │  Both nurses and security use the SAME tablet.
+   │  Nurses tap in their ID on index.html, security watches
+   │  security.html in another tab. NO setup needed — works as-is.
+   │  Refreshing keeps all data (saved in browser localStorage).
+   └──────────────────────────────────────────────────────────────────
+
+   ┌─ SCENARIO B — Nurses on their phones, security on its own ───────
+   │  This needs a free 2-minute cloud setup. Without it, each phone
+   │  only sees its own check-in and security sees nothing.
+   │
+   │  1. Go to https://jsonbin.io and sign up (free, Google sign-in OK)
+   │  2. Click "CREATE BIN" (top right)
+   │  3. In the editor, paste exactly:  {"events":[]}
+   │  4. UNCHECK the "Private" toggle  →  it must be PUBLIC
+   │  5. Click the green "Create" button
+   │  6. From the URL, copy the ID (e.g. https://jsonbin.io/b/68a1b2c3...)
+   │     The ID is the long string after /b/
+   │  7. Paste it below as JSONBIN_ID in BOTH index.html AND security.html
+   │  8. Save and re-host. Done.
+   └──────────────────────────────────────────────────────────────────
+   ═══════════════════════════════════════════════════════════════════ */
+
+const JSONBIN_ID = ""; // ◄── PASTE YOUR BIN ID HERE FOR CROSS-DEVICE SYNC
+
+const USE_CLOUD = JSONBIN_ID && JSONBIN_ID.length > 8;
+const STORAGE_KEY = "ndc_checkin_v2"; // localStorage key — persists across refreshes
+const JSONBIN_GET = "https://api.jsonbin.io/v3/b/" + JSONBIN_ID + "/latest";
+const JSONBIN_PUT = "https://api.jsonbin.io/v3/b/" + JSONBIN_ID;
+
+async function loadEvents() {
+  // Always start with whatever is in localStorage (survives refresh)
+  const local = loadLocal();
+  if (!USE_CLOUD) return local;
+  try {
+    const r = await fetch(JSONBIN_GET, { cache: "no-store" });
+    if (!r.ok) throw new Error("cloud read " + r.status);
+    const j = await r.json();
+    const events = (j.record && Array.isArray(j.record.events)) ? j.record.events : [];
+    // Cache cloud copy locally so refresh on this device is instant
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); } catch (_) {}
+    return events;
+  } catch (err) {
+    console.warn("Cloud load failed, using local cache:", err);
+    return local; // fall back to whatever this device has
+  }
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) { return []; }
+}
+async function saveEvents(events) {
+  // ALWAYS write to localStorage first — guarantees survival across refreshes
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); } catch (_) {}
+  if (!USE_CLOUD) return;
+  try {
+    await fetch(JSONBIN_PUT, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ events: events })
+    });
+  } catch (err) {
+    console.warn("Cloud save failed (will retry on next event):", err);
+  }
+}
+async function logEvent(evt) {
+  const events = await loadEvents();
+  events.push(evt);
+  await saveEvents(events);
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function(c){
+    return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];
+  });
+}
+
+
+let currentTab = "all";
+let cachedEvents = [];
+
+document.addEventListener("DOMContentLoaded", function(){
+  const banner = document.getElementById("storageBanner");
+  const bannerText = document.getElementById("storageBannerText");
+  if (USE_CLOUD) {
+    banner.classList.add("cloud");
+    bannerText.innerHTML = '<strong>★ Cloud Sync Active ★</strong> — Check-ins from any device are visible here. Auto-refreshes every 6 seconds. Refreshing this page keeps all data.';
+  } else {
+    banner.classList.add("local");
+    bannerText.innerHTML = '<strong>Local Mode</strong> — Showing check-ins from THIS device only. Refreshing keeps data on this device. For cross-device tracking when nurses scan from their own phones, set up cloud sync (instructions in JSONBIN_ID block at top of script).';
+  }
+
+  document.getElementById("refreshBtn").addEventListener("click", renderAdmin);
+  document.getElementById("exportBtn").addEventListener("click", exportCSV);
+  document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click", function(){
+      document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
+      t.classList.add("active");
+      currentTab = t.dataset.tab;
+      renderTable();
+    });
+  });
+
+  document.getElementById("adminSearch").addEventListener("input", renderTable);
+
+  renderAdmin();
+  setInterval(renderAdmin, USE_CLOUD ? 6000 : 4000);
+});
+
+async function renderAdmin() {
+  cachedEvents = await loadEvents();
+  renderStats();
+  renderTable();
+}
+
+function renderStats() {
+  const events = cachedEvents;
+  const inIds = new Set();
+  let repeats = 0;
+  events.forEach(function(e){
+    if (e.type === "checkin") inIds.add(String(e.id));
+    if (e.type === "repeat") repeats++;
+  });
+  const total = ROSTER.length;
+  const inCount = inIds.size;
+  const outCount = total - inCount;
+  const pct = total ? Math.round((inCount / total) * 100) : 0;
+
+  document.getElementById("statIn").textContent = inCount;
+  document.getElementById("statOut").textContent = outCount;
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statRepeats").textContent = repeats;
+  document.getElementById("progressPct").textContent = pct + "%";
+  document.getElementById("progressFill").style.width = pct + "%";
+
+  document.getElementById("countIn").textContent = inCount;
+  document.getElementById("countOut").textContent = outCount;
+  document.getElementById("countRepeats").textContent = repeats;
+}
+
+function renderTable() {
+  const events = cachedEvents;
+  const head = document.getElementById("adminTableHead");
+  const body = document.getElementById("adminTableBody");
+
+  const byId = {};
+  ROSTER.forEach(function(n){
+    byId[String(n.id)] = {
+      id: n.id, name: n.name,
+      checkedIn: false, firstTime: null, lastTime: null, repeats: 0
+    };
+  });
+  events.forEach(function(e){
+    if (e.type === "invalid") return;
+    const k = String(e.id);
+    if (!byId[k]) return;
+    if (e.type === "checkin") {
+      byId[k].checkedIn = true;
+      byId[k].firstTime = e.time;
+      byId[k].lastTime = e.time;
+    } else if (e.type === "repeat") {
+      byId[k].repeats++;
+      byId[k].lastTime = e.time;
+    }
+  });
+
+  let rows;
+  if (currentTab === "all") {
+    rows = events.filter(function(e){ return e.type !== "invalid"; })
+                 .slice().reverse()
+                 .map(function(e){
+      const n = byId[String(e.id)] || { name: "—" };
+      return { name: n.name, id: e.id, status: e.type === "repeat" ? "repeat" : "first", time: e.time };
+    });
+    document.getElementById("countAll").textContent = rows.length;
+    head.innerHTML = "<th>Time</th><th>Name</th><th>Employee ID</th><th>Status</th>";
+  } else if (currentTab === "in") {
+    rows = Object.values(byId).filter(function(n){ return n.checkedIn; })
+                              .sort(function(a, b){ return (b.firstTime || 0) - (a.firstTime || 0); });
+    head.innerHTML = "<th>Name</th><th>Employee ID</th><th>Checked In At</th><th>Repeats</th>";
+  } else if (currentTab === "out") {
+    rows = Object.values(byId).filter(function(n){ return !n.checkedIn; })
+                              .sort(function(a, b){ return a.name.localeCompare(b.name); });
+    head.innerHTML = "<th>Name</th><th>Employee ID</th><th>Status</th>";
+  } else if (currentTab === "repeat") {
+    rows = Object.values(byId).filter(function(n){ return n.repeats > 0; })
+                              .sort(function(a, b){ return b.repeats - a.repeats; });
+    head.innerHTML = "<th>Name</th><th>Employee ID</th><th>Repeats</th><th>Last Scan</th>";
+  }
+
+  const q = document.getElementById("adminSearch").value.trim().toLowerCase();
+  if (q) {
+    rows = rows.filter(function(r){
+      return String(r.name || "").toLowerCase().includes(q) ||
+             String(r.id || "").toLowerCase().includes(q);
+    });
+  }
+
+  if (!rows.length) {
+    const colCount = head.querySelectorAll("th").length || 4;
+    body.innerHTML = '<tr><td colspan="' + colCount + '"><div class="empty-state"><div class="em-title">Nothing here yet</div><div class="em-sub">' + getEmptyMsg(currentTab) + '</div></div></td></tr>';
+    return;
+  }
+
+  body.innerHTML = rows.map(function(r){
+    if (currentTab === "all") {
+      const badge = r.status === "repeat"
+        ? '<span class="badge repeat">Signed In Again</span>'
+        : '<span class="badge first">First Check-In</span>';
+      return '<tr><td class="time-cell">' + formatTime(r.time) + '</td>' +
+             '<td class="name-cell">' + escapeHtml(r.name) + '</td>' +
+             '<td class="id-cell">' + escapeHtml(String(r.id)) + '</td>' +
+             '<td>' + badge + '</td></tr>';
+    } else if (currentTab === "in") {
+      const rep = r.repeats > 0 ? '<span class="badge repeat">' + r.repeats + '×</span>' : '<span style="color:var(--ink-4)">—</span>';
+      return '<tr><td class="name-cell">' + escapeHtml(r.name) + '</td>' +
+             '<td class="id-cell">' + escapeHtml(String(r.id)) + '</td>' +
+             '<td class="time-cell">' + formatTime(r.firstTime) + '</td>' +
+             '<td>' + rep + '</td></tr>';
+    } else if (currentTab === "out") {
+      return '<tr><td class="name-cell">' + escapeHtml(r.name) + '</td>' +
+             '<td class="id-cell">' + escapeHtml(String(r.id)) + '</td>' +
+             '<td><span class="badge out">Not Yet</span></td></tr>';
+    } else {
+      return '<tr><td class="name-cell">' + escapeHtml(r.name) + '</td>' +
+             '<td class="id-cell">' + escapeHtml(String(r.id)) + '</td>' +
+             '<td><span class="badge repeat">' + r.repeats + ' attempt' + (r.repeats===1?"":"s") + '</span></td>' +
+             '<td class="time-cell">' + formatTime(r.lastTime) + '</td></tr>';
+    }
+  }).join("");
+}
+
+function getEmptyMsg(tab) {
+  const m = {
+    all: "No check-ins recorded yet",
+    in: "No nurses have checked in",
+    out: "Everyone has checked in!",
+    repeat: "No repeat sign-in attempts"
+  };
+  return m[tab] || "Nothing to show";
+}
+
+function formatTime(t) {
+  if (!t) return "—";
+  const d = new Date(t);
+  const today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: true });
+  if (sameDay) return time;
+  return d.toLocaleDateString([], { month: "short", day: "numeric" }) + " · " + time;
+}
+
+async function exportCSV() {
+  const events = cachedEvents;
+  const rows = [["Time", "Type", "Employee ID", "Name"]];
+  events.forEach(function(e){
+    rows.push([
+      new Date(e.time).toLocaleString(),
+      e.type === "checkin" ? "First Check-In" : e.type === "repeat" ? "Signed In Again" : "Invalid ID",
+      e.id, e.name || "(unknown)"
+    ]);
+  });
+  const csv = rows.map(function(r){
+    return r.map(function(c){ return '"' + String(c).replace(/"/g, '""') + '"'; }).join(",");
+  }).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "nurses-checkin-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+}
+
+async function resetAll() {
+  if (!confirm("Reset ALL check-ins? This cannot be undone.")) return;
+  await saveEvents([]);
+  cachedEvents = [];
+  renderStats();
+  renderTable();
+}
+</script>
+</body>
+</html>
